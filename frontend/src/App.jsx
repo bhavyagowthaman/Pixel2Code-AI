@@ -109,20 +109,20 @@ function App() {
   <nav class="navbar">
     <h2>My Website</h2>
     <div class="nav-links">
-      <a href="#">Home</a>
-      <a href="#">About</a>
-      <a href="#">Contact</a>
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
     </div>
   </nav>
 
-  <main class="hero">
+  <main class="hero" id="home">
     <p class="tagline">DESIGNED WITH UI2CODE</p>
     <h1>Welcome to My Website</h1>
     <p>Turn your creative ideas into beautiful digital experiences.</p>
     <button>Get Started</button>
   </main>
 
-  <section class="features">
+  <section class="features" id="about">
     <article class="feature-card">
       <h3>Creative Design</h3>
       <p>Build clean and attractive user interfaces.</p>
@@ -136,9 +136,14 @@ function App() {
       <p>Simple layouts with clear navigation.</p>
     </article>
   </section>
+  <section class="contact" id="contact">
+    <h2>Contact Us</h2>
+    <p>Have a project in mind? Let's connect!</p>
+    <p>Email: hello@mywebsite.com</p>
+    <button>Get in Touch</button>
+  </section>
 </body>
 </html>`
-
     const css = `* {
   margin: 0;
   padding: 0;
