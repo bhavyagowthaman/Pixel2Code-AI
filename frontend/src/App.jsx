@@ -11,7 +11,7 @@ function App() {
   const [error, setError] = useState('')
   const [generated, setGenerated] = useState(false)
   const [activeTab, setActiveTab] = useState('HTML')
-  const [previewDevice, setPreviewDevice] = useState('desktop')
+
   const [generatedCode, setGeneratedCode] = useState({
     HTML: '',
     CSS: '',
@@ -23,11 +23,10 @@ function App() {
     { name: 'Upload Design', icon: '＋' },
     { name: 'Image Analysis', icon: '◈' },
     { name: 'Code Studio', icon: '</>' },
-    { name: 'Live Preview', icon: '▣' },
     { name: 'Downloads', icon: '↓' }
   ]
 
-  // Handles uploaded image and backend analysis
+  // Upload and analyse image
   const handleImage = async (file) => {
     if (!file) return
 
@@ -40,6 +39,7 @@ function App() {
     setImageFile(file)
     setAnalysis(null)
     setGenerated(false)
+    setGeneratedCode({ HTML: '', CSS: '', React: '' })
     setError('')
     setLoading(true)
 
@@ -47,15 +47,18 @@ function App() {
     formData.append('image', file)
 
     try {
-      const response = await fetch(`${import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000'}/upload`, {
-        method: 'POST',
-        body: formData
-      })
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL || 'http://127.0.0.1:5000'}/upload`,
+        {
+          method: 'POST',
+          body: formData
+        }
+      )
 
       const data = await response.json()
 
       if (!response.ok) {
-        throw new Error(data.message || 'Image upload failed.')
+        throw new Error(data.error || data.message || 'Image upload failed.')
       }
 
       if (!data.analysis) {
@@ -71,7 +74,7 @@ function App() {
     }
   }
 
-  // Safely handles both string and object colour formats
+  // Colour helpers
   const getColorValue = (item) => {
     if (typeof item === 'string') return item
     if (item && typeof item === 'object') return item.color || '#9270ff'
@@ -119,49 +122,76 @@ function App() {
     <p class="tagline">DESIGNED WITH UI2CODE</p>
     <h1>Welcome to My Website</h1>
     <p>Turn your creative ideas into beautiful digital experiences.</p>
-    <button>Get Started</button>
+    <a class="hero-button" href="#about">Get Started</a>
   </main>
 
   <section class="features" id="about">
-    <article class="feature-card">
-      <h3>Creative Design</h3>
-      <p>Build clean and attractive user interfaces.</p>
-    </article>
-    <article class="feature-card">
-      <h3>Responsive Layout</h3>
-      <p>Enjoy a smooth experience across devices.</p>
-    </article>
-    <article class="feature-card">
-      <h3>Easy Experience</h3>
-      <p>Simple layouts with clear navigation.</p>
-    </article>
+    <div class="section-heading">
+      <p class="section-tag">WHAT WE OFFER</p>
+      <h2>About Our Design</h2>
+      <p>Simple, creative and responsive digital experiences.</p>
+    </div>
+
+    <div class="feature-grid">
+      <article class="feature-card">
+        <h3>Creative Design</h3>
+        <p>Build clean and attractive user interfaces.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Responsive Layout</h3>
+        <p>Enjoy a smooth experience across devices.</p>
+      </article>
+      <article class="feature-card">
+        <h3>Easy Experience</h3>
+        <p>Simple layouts with clear navigation.</p>
+      </article>
+    </div>
   </section>
+
   <section class="contact" id="contact">
+    <p class="section-tag">GET IN TOUCH</p>
     <h2>Contact Us</h2>
     <p>Have a project in mind? Let's connect!</p>
-    <p>Email: hello@mywebsite.com</p>
-    <button>Get in Touch</button>
+    <a class="contact-button" href="mailto:hello@mywebsite.com">
+      Get in Touch
+    </a>
+    <p class="contact-email">Email: hello@mywebsite.com</p>
   </section>
+
+  <footer>
+    <p>© 2026 My Website. Designed with UI2CODE.</p>
+  </footer>
 </body>
 </html>`
+
     const css = `* {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 85px;
+}
+
 body {
   font-family: Arial, sans-serif;
   background: #f7f7fb;
   color: #202033;
+  line-height: 1.6;
 }
 
 .navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 22px 8%;
+  padding: 20px 8%;
   background: white;
+  box-shadow: 0 2px 12px #20203312;
 }
 
 .navbar h2 {
@@ -170,76 +200,170 @@ body {
 
 .nav-links {
   display: flex;
-  gap: 25px;
+  gap: 28px;
 }
 
 .nav-links a {
   color: #444;
   text-decoration: none;
+  font-weight: 600;
+  transition: color 0.3s;
+}
+
+.nav-links a:hover {
+  color: ${primary};
 }
 
 .hero {
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
   text-align: center;
-  padding: 100px 20px;
+  padding: 90px 20px;
   background: linear-gradient(135deg, ${primary}, ${secondary});
   color: white;
 }
 
-.tagline {
+.tagline,
+.section-tag {
   letter-spacing: 3px;
   font-size: 12px;
-  margin-bottom: 18px;
+  font-weight: bold;
+  margin-bottom: 16px;
 }
 
 .hero h1 {
-  font-size: 42px;
-  margin-bottom: 18px;
+  font-size: clamp(32px, 5vw, 46px);
+  margin-bottom: 16px;
 }
 
 .hero p {
-  margin-bottom: 25px;
+  margin-bottom: 24px;
 }
 
-button {
-  border: none;
+.hero-button,
+.contact-button {
+  display: inline-block;
+  text-decoration: none;
   border-radius: 25px;
-  padding: 13px 28px;
+  padding: 12px 28px;
   background: white;
   color: ${primary};
   font-weight: bold;
-  cursor: pointer;
+  transition: transform 0.3s, opacity 0.3s;
+}
+
+.hero-button:hover,
+.contact-button:hover {
+  transform: translateY(-3px);
+  opacity: 0.9;
 }
 
 .features {
+  padding: 75px 8%;
+  text-align: center;
+  scroll-margin-top: 85px;
+}
+
+.section-heading {
+  margin-bottom: 35px;
+}
+
+.section-heading h2,
+.contact h2 {
+  font-size: 32px;
+  margin-bottom: 12px;
+}
+
+.section-tag {
+  color: ${primary};
+}
+
+.feature-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 22px;
-  padding: 55px 8%;
 }
 
 .feature-card {
   background: white;
-  padding: 30px;
+  padding: 32px 25px;
   border-radius: 16px;
   box-shadow: 0 8px 25px #20203312;
+  text-align: left;
 }
 
 .feature-card h3 {
   margin-bottom: 12px;
+  color: ${primary};
+}
+
+.contact {
+  scroll-margin-top: 85px;
+  text-align: center;
+  padding: 75px 20px;
+  background: #202033;
+  color: white;
+}
+
+.contact .section-tag {
+  color: #b9a5ff;
+}
+
+.contact h2 {
+  margin-bottom: 12px;
+}
+
+.contact > p:not(.section-tag) {
+  margin-bottom: 22px;
+}
+
+.contact-button {
+  background: ${primary};
+  color: white;
+}
+
+.contact-email {
+  margin-top: 22px;
+  font-size: 14px;
+}
+
+footer {
+  padding: 22px;
+  text-align: center;
+  background: #151525;
+  color: #ddd;
+  font-size: 13px;
 }
 
 @media (max-width: 700px) {
   .navbar {
     flex-direction: column;
-    gap: 15px;
+    gap: 14px;
+    padding: 18px;
   }
 
-  .features {
+  .nav-links {
+    gap: 18px;
+  }
+
+  .hero {
+    min-height: 360px;
+    padding: 70px 20px;
+  }
+
+  .feature-grid {
     grid-template-columns: 1fr;
   }
 
-  .hero h1 {
-    font-size: 30px;
+  .features {
+    padding: 55px 6%;
+  }
+
+  .contact {
+    padding: 55px 20px;
   }
 }`
 
@@ -252,80 +376,117 @@ function App() {
       <nav className="navbar">
         <h2>My Website</h2>
         <div className="nav-links">
-          <a href="#">Home</a>
-          <a href="#">About</a>
-          <a href="#">Contact</a>
+          <a href="#home">Home</a>
+          <a href="#about">About</a>
+          <a href="#contact">Contact</a>
         </div>
       </nav>
 
-      <main className="hero">
+      <main className="hero" id="home">
         <p className="tagline">DESIGNED WITH UI2CODE</p>
         <h1>Welcome to My Website</h1>
         <p>Turn your creative ideas into beautiful digital experiences.</p>
-        <button>Get Started</button>
+        <a className="hero-button" href="#about">Get Started</a>
       </main>
 
-      <section className="features">
-        <article className="feature-card">
-          <h3>Creative Design</h3>
-          <p>Build clean and attractive user interfaces.</p>
-        </article>
-        <article className="feature-card">
-          <h3>Responsive Layout</h3>
-          <p>Enjoy a smooth experience across devices.</p>
-        </article>
-        <article className="feature-card">
-          <h3>Easy Experience</h3>
-          <p>Simple layouts with clear navigation.</p>
-        </article>
+      <section className="features" id="about">
+        <div className="section-heading">
+          <p className="section-tag">WHAT WE OFFER</p>
+          <h2>About Our Design</h2>
+          <p>Simple, creative and responsive digital experiences.</p>
+        </div>
+        <div className="feature-grid">
+          <article className="feature-card">
+            <h3>Creative Design</h3>
+            <p>Build clean and attractive user interfaces.</p>
+          </article>
+          <article className="feature-card">
+            <h3>Responsive Layout</h3>
+            <p>Enjoy a smooth experience across devices.</p>
+          </article>
+          <article className="feature-card">
+            <h3>Easy Experience</h3>
+            <p>Simple layouts with clear navigation.</p>
+          </article>
+        </div>
       </section>
+
+      <section className="contact" id="contact">
+        <p className="section-tag">GET IN TOUCH</p>
+        <h2>Contact Us</h2>
+        <p>Have a project in mind? Let's connect!</p>
+        <a className="contact-button" href="mailto:hello@mywebsite.com">
+          Get in Touch
+        </a>
+        <p className="contact-email">Email: hello@mywebsite.com</p>
+      </section>
+
+      <footer>
+        <p>© 2026 My Website. Designed with UI2CODE.</p>
+      </footer>
     </div>
   )
 }
 
 export default App`
 
-    setGeneratedCode({ HTML: html, CSS: css, React: react })
+    setGeneratedCode({
+      HTML: html,
+      CSS: css,
+      React: react
+    })
+
     setGenerated(true)
     setActiveTab('HTML')
     setError('')
     setActivePage('Code Studio')
   }
 
-  // Download selected code
-  const downloadCode = () => {
+  // Download generated files
+  const downloadFile = (tab) => {
     if (!generated) return
 
     const fileDetails = {
-      HTML: { content: generatedCode.HTML, filename: 'index.html' },
-      CSS: { content: generatedCode.CSS, filename: 'style.css' },
-      React: { content: generatedCode.React, filename: 'GeneratedUI.jsx' }
+      HTML: {
+        content: generatedCode.HTML,
+        filename: 'index.html'
+      },
+      CSS: {
+        content: generatedCode.CSS,
+        filename: 'style.css'
+      },
+      React: {
+        content: generatedCode.React,
+        filename: 'GeneratedUI.jsx'
+      }
     }
 
-    const selected = fileDetails[activeTab]
-    const blob = new Blob([selected.content], {
-      type: 'text/plain;charset=utf-8'
+    const selected = fileDetails[tab]
+    let content = selected.content
+
+    // Embed CSS inside HTML for standalone download
+    if (tab === 'HTML') {
+      content = content.replace(
+        '<link rel="stylesheet" href="style.css">',
+        `<style>\n${generatedCode.CSS}\n</style>`
+      )
+    }
+
+    const blob = new Blob([content], {
+      type: 'text/html;charset=utf-8'
     })
 
     const url = URL.createObjectURL(blob)
     const link = document.createElement('a')
+
     link.href = url
     link.download = selected.filename
+    document.body.appendChild(link)
     link.click()
+    document.body.removeChild(link)
+
     URL.revokeObjectURL(url)
   }
-
-  const previewDocument = `<!DOCTYPE html>
-<html>
-<head>
-  <style>${generatedCode.CSS}</style>
-</head>
-<body>
-  ${generatedCode.HTML
-    .replace(/^[\s\S]*?<body>/i, '')
-    .replace(/<\/body>[\s\S]*$/i, '')}
-</body>
-</html>`
 
   // Dashboard
   const renderDashboard = () => (
@@ -335,7 +496,10 @@ export default App`
           <span className="eyebrow">AI-POWERED DESIGN WORKSPACE</span>
           <h1>Welcome to <span>UI2CODE</span></h1>
           <p>Transform your UI designs into code with a smarter, simpler workflow.</p>
-          <button className="primary-btn" onClick={() => setActivePage('Upload Design')}>
+          <button
+            className="primary-btn"
+            onClick={() => setActivePage('Upload Design')}
+          >
             Start Creating <span>→</span>
           </button>
         </div>
@@ -376,7 +540,6 @@ export default App`
                 'Upload your screenshot or design image.',
                 'View the detected image properties.',
                 'Generate HTML, CSS and React code.',
-                'See your generated design in action.',
                 'Download your generated code files.'
               ][index]}
             </span>
@@ -389,7 +552,11 @@ export default App`
         <div>
           <span className="eyebrow">PROJECT STATUS</span>
           <h3>{image ? 'Design uploaded' : 'Your workspace is ready'}</h3>
-          <p>{image ? 'Continue to analyse your design or generate code.' : 'Upload a design to begin your UI conversion workflow.'}</p>
+          <p>
+            {image
+              ? 'Continue to analyse your design or generate code.'
+              : 'Upload a design to begin your UI conversion workflow.'}
+          </p>
         </div>
         <button
           className="outline-btn"
@@ -428,7 +595,11 @@ export default App`
             hidden
           />
 
-          {loading && <p className="status-message">Uploading and analysing your image...</p>}
+          {loading && (
+            <p className="status-message">
+              Uploading and analysing your image...
+            </p>
+          )}
           {error && <p className="error-message">{error}</p>}
         </div>
 
@@ -437,7 +608,11 @@ export default App`
             <h3>Selected Design</h3>
             <img src={image} alt="Uploaded UI design" />
             <p>{imageFile?.name}</p>
-            {analysis && <span className="success-message">✓ Upload and analysis completed</span>}
+            {analysis && (
+              <span className="success-message">
+                ✓ Upload and analysis completed
+              </span>
+            )}
           </div>
         )}
       </div>
@@ -458,7 +633,10 @@ export default App`
           <span className="empty-icon">◈</span>
           <h2>No design analysed yet</h2>
           <p>Upload an image first to view its analysis details.</p>
-          <button className="primary-btn" onClick={() => setActivePage('Upload Design')}>
+          <button
+            className="primary-btn"
+            onClick={() => setActivePage('Upload Design')}
+          >
             Go to Upload →
           </button>
         </div>
@@ -501,7 +679,6 @@ export default App`
 
             <div className="color-card">
               <span>Dominant Colours</span>
-
               <div className="color-list">
                 {(analysis.dominant_colors || []).map((item, index) => {
                   const color = getColorValue(item)
@@ -564,33 +741,39 @@ export default App`
                 </button>
               ))}
             </div>
-            <button className="outline-btn" onClick={downloadCode}>
+
+            <button
+              className="outline-btn"
+              onClick={() => downloadFile(activeTab)}
+            >
               ↓ Download {activeTab}
             </button>
           </div>
 
-<div className="editor-wrapper">
-  <div className="editor-heading">
-    <span>✦ Edit Your Code</span>
-    <small>Changes are saved automatically</small>
-  </div>
+          <div className="editor-wrapper">
+            <div className="editor-heading">
+              <span>✦ Edit Your Code</span>
+              <small>Changes are saved automatically</small>
+            </div>
 
-  <textarea
-    className="code-editor"
-    value={generatedCode[activeTab]}
-    onChange={(event) =>
-      setGeneratedCode((previous) => ({
-        ...previous,
-        [activeTab]: event.target.value
-      }))
-    }
-    spellCheck={false}
-    placeholder="Your generated code will appear here..."
-  />
-</div>
+            <textarea
+              className="code-editor"
+              value={generatedCode[activeTab]}
+              onChange={(event) =>
+                setGeneratedCode((previous) => ({
+                  ...previous,
+                  [activeTab]: event.target.value
+                }))
+              }
+              spellCheck={false}
+              placeholder="Your generated code will appear here..."
+            />
+          </div>
 
-
-          <button className="primary-btn regenerate-btn" onClick={generateCode}>
+          <button
+            className="primary-btn regenerate-btn"
+            onClick={generateCode}
+          >
             Regenerate Code
           </button>
         </div>
@@ -598,99 +781,11 @@ export default App`
     </section>
   )
 
-  // Live Preview
-  
-const renderPreview = () => (
-  <section className="page-content">
-    <div className="page-heading">
-      <span className="eyebrow">MODULE 04</span>
-      <h1>Design Comparison Studio</h1>
-      <p>Compare your uploaded design with the generated website.</p>
-    </div>
-
-    {!generated ? (
-      <div className="empty-state">
-        <span className="empty-icon">▣</span>
-        <h2>No generated preview yet</h2>
-        <p>Upload your design and generate code first.</p>
-        <button
-          className="primary-btn"
-          onClick={() => setActivePage(analysis ? 'Code Studio' : 'Upload Design')}
-        >
-          {analysis ? 'Open Code Studio →' : 'Upload Design →'}
-        </button>
-      </div>
-    ) : (
-      <div className="comparison-studio">
-        <div className="comparison-toolbar">
-          <h3>Responsive Preview</h3>
-          <div className="device-controls">
-            {['desktop', 'tablet', 'mobile'].map((device) => (
-              <button
-                key={device}
-                className={previewDevice === device ? 'device-btn active' : 'device-btn'}
-                onClick={() => setPreviewDevice(device)}
-              >
-                {device.toUpperCase()}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="comparison-grid">
-          <div className="comparison-card">
-            <h3>01. Original Design</h3>
-            <div className="original-preview">
-              {image ? (
-                <img src={image} alt="Original uploaded design" />
-              ) : <p>No image uploaded</p>}
-            </div>
-            <p className="comparison-caption">Uploaded screenshot</p>
-          </div>
-
-          <div className="comparison-card">
-            <h3>02. Generated Output</h3>
-            <div className="generated-preview">
-              <div className="preview-topbar">
-                <i></i><i></i><i></i>
-                <span>UI2CODE Preview</span>
-              </div>
-              <div className={`responsive-frame ${previewDevice}`}>
-                <iframe
-                  title="Generated UI Preview"
-                  srcDoc={previewDocument}
-                />
-              </div>
-            </div>
-            <p className="comparison-caption">
-              {previewDevice} preview
-            </p>
-          </div>
-        </div>
-
-        <div className="comparison-footer">
-          <div>
-            <h3>Modify your generated code</h3>
-            <p>View or download your HTML, CSS and React code.</p>
-          </div>
-          <button
-            className="primary-btn"
-            onClick={() => setActivePage('Code Studio')}
-          >
-            Open Code Studio →
-          </button>
-        </div>
-      </div>
-    )}
-  </section>
-)
-
-
   // Downloads
   const renderDownloads = () => (
     <section className="page-content">
       <div className="page-heading">
-        <span className="eyebrow">MODULE 05</span>
+        <span className="eyebrow">MODULE 04</span>
         <h1>Downloads</h1>
         <p>Download the generated code files to your computer.</p>
       </div>
@@ -700,7 +795,10 @@ const renderPreview = () => (
           <span className="empty-icon">↓</span>
           <h2>No generated files yet</h2>
           <p>Generate code in Code Studio before downloading.</p>
-          <button className="primary-btn" onClick={() => setActivePage('Code Studio')}>
+          <button
+            className="primary-btn"
+            onClick={() => setActivePage('Code Studio')}
+          >
             Open Code Studio →
           </button>
         </div>
@@ -717,17 +815,7 @@ const renderPreview = () => (
               <p>{item.tab} source file</p>
               <button
                 className="outline-btn"
-                onClick={() => {
-                  const blob = new Blob([generatedCode[item.tab]], {
-                    type: 'text/plain;charset=utf-8'
-                  })
-                  const url = URL.createObjectURL(blob)
-                  const link = document.createElement('a')
-                  link.href = url
-                  link.download = item.file
-                  link.click()
-                  URL.revokeObjectURL(url)
-                }}
+                onClick={() => downloadFile(item.tab)}
               >
                 ↓ Download
               </button>
@@ -743,7 +831,6 @@ const renderPreview = () => (
     'Upload Design': renderUpload,
     'Image Analysis': renderAnalysis,
     'Code Studio': renderCodeStudio,
-    'Live Preview': renderPreview,
     Downloads: renderDownloads
   }
 
@@ -764,7 +851,11 @@ const renderPreview = () => (
           {menuItems.map((item) => (
             <button
               key={item.name}
-              className={activePage === item.name ? 'nav-item active' : 'nav-item'}
+              className={
+                activePage === item.name
+                  ? 'nav-item active'
+                  : 'nav-item'
+              }
               onClick={() => {
                 setActivePage(item.name)
                 setError('')
@@ -772,7 +863,9 @@ const renderPreview = () => (
             >
               <span className="nav-icon">{item.icon}</span>
               <span>{item.name}</span>
-              {activePage === item.name && <i className="active-indicator"></i>}
+              {activePage === item.name && (
+                <i className="active-indicator"></i>
+              )}
             </button>
           ))}
         </nav>
@@ -794,7 +887,9 @@ const renderPreview = () => (
           </div>
 
           <div className="topbar-right">
-            <span className="topbar-status"><i></i> System Online</span>
+            <span className="topbar-status">
+              <i></i> System Online
+            </span>
             <div className="profile-avatar">U</div>
           </div>
         </header>
