@@ -6,9 +6,9 @@ Convert your UI design screenshots into frontend code with Pixel2Code AI. Upload
 
  🌐 Live Demo
 
-Frontend: https://pixel2-code-ai.vercel.app
+Live Website: [https://pixel2-code-ai.vercel.app](https://pixel2-code-ai.vercel.app)
 
-Backend API: https://pixel2code-ai.onrender.com
+Backend API: [https://pixel2code-ai.onrender.com](https://pixel2code-ai.onrender.com)
 
  📌 Project Overview
 
